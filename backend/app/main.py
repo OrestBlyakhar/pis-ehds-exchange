@@ -7,8 +7,9 @@ from fastapi import FastAPI, Header
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from app.db import connect, load_attributes
+from app.db import connect, connect_app, load_attributes
 from app.decisions import decide
+from app.exchange import treatment_exchange as run_treatment_exchange
 
 app = FastAPI(title="ПІС, доступ")
 
@@ -19,6 +20,13 @@ class LoginBody(BaseModel):
 
 
 class CheckBody(BaseModel):
+    patient_id: UUID
+    purpose: str
+    categories: list[str]
+    reason: str | None = None
+
+
+class ExchangeBody(BaseModel):
     patient_id: UUID
     purpose: str
     categories: list[str]
@@ -114,3 +122,30 @@ def access_check(body: CheckBody, authorization: str | None = Header(default=Non
     attributes["reason"] = body.reason
     decision = decide(actor, body.purpose, body.categories, attributes)
     return decision
+
+
+@app.post("/exchange/treatment")
+def exchange_treatment(body: ExchangeBody, authorization: str | None = Header(default=None)):
+    actor = actor_from_token(authorization)
+    if actor is None:
+        return JSONResponse(status_code=401, content={"result": "deny", "clinical_body": False})
+    try:
+        with connect_app() as connection:
+            active = connection.execute(
+                "SELECT active FROM clinical.users WHERE id = %s",
+                (actor["id"],),
+            ).fetchone()
+            if active is None or not active[0]:
+                actor["active"] = False
+            with connection.transaction():
+                payload = run_treatment_exchange(
+                    connection,
+                    actor,
+                    body.patient_id,
+                    body.purpose,
+                    body.categories,
+                    body.reason,
+                )
+    except Exception:
+        return db_unavailable()
+    return payload
