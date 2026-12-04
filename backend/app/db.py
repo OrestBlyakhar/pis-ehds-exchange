@@ -4,6 +4,7 @@ from pathlib import Path
 import psycopg
 
 DEFAULT_URL = "postgresql://pis:pis@127.0.0.1:5432/pis"
+APP_URL = "postgresql://pis_app:pis@127.0.0.1:5432/pis"
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
@@ -11,8 +12,16 @@ def database_url():
     return os.environ.get("DATABASE_URL", DEFAULT_URL)
 
 
+def app_database_url():
+    return os.environ.get("APP_DATABASE_URL", APP_URL)
+
+
 def connect():
     return psycopg.connect(database_url())
+
+
+def connect_app():
+    return psycopg.connect(app_database_url())
 
 
 def apply_schema(connection):
