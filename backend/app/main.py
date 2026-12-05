@@ -7,9 +7,15 @@ from fastapi import FastAPI, Header
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from app.audit_log import read_audit
+from app.consent import grant_consent, list_consents, withdraw_consent
 from app.db import connect, connect_app, load_attributes
 from app.decisions import decide
 from app.exchange import treatment_exchange as run_treatment_exchange
+from app.extra import ensure_extra
+from app.research import research_snapshot
+from app.screens import screens_for
+from app.seed import load_demo, public_fixtures
 
 app = FastAPI(title="ПІС, доступ")
 
@@ -84,7 +90,12 @@ def login(body: LoginBody):
         auth_secret(),
         algorithm="HS256",
     )
-    return {"token": token, "clinical_body": False}
+    return {
+        "token": token,
+        "role": row[2],
+        "screens": screens_for(row[2]),
+        "clinical_body": False,
+    }
 
 
 def actor_from_token(authorization):
@@ -149,3 +160,79 @@ def exchange_treatment(body: ExchangeBody, authorization: str | None = Header(de
     except Exception:
         return db_unavailable()
     return payload
+
+
+class ConsentBody(BaseModel):
+    purpose: str
+    categories: list[str] = []
+
+
+class PermitBody(BaseModel):
+    permit_id: UUID
+
+
+def _koval(work):
+    try:
+        with connect() as owner:
+            ensure_extra(owner)
+        with connect_app() as connection:
+            with connection.transaction():
+                payload = work(connection)
+            return payload
+    except Exception:
+        return db_unavailable()
+
+
+@app.get("/demo/fixtures")
+def demo_fixtures():
+    return public_fixtures()
+
+
+@app.post("/seed/demo")
+def seed_demo():
+    try:
+        with connect() as connection:
+            status = load_demo(connection)
+    except Exception:
+        return db_unavailable()
+    return {"result": status, "clinical_body": False}
+
+
+@app.get("/consent")
+def consent_list(authorization: str | None = Header(default=None)):
+    actor = actor_from_token(authorization)
+    if actor is None:
+        return JSONResponse(status_code=401, content={"result": "deny", "clinical_body": False})
+    return _koval(lambda connection: list_consents(connection, actor))
+
+
+@app.post("/consent")
+def consent_grant(body: ConsentBody, authorization: str | None = Header(default=None)):
+    actor = actor_from_token(authorization)
+    if actor is None:
+        return JSONResponse(status_code=401, content={"result": "deny", "clinical_body": False})
+    return _koval(lambda connection: grant_consent(connection, actor, body.purpose, body.categories))
+
+
+@app.post("/consent/withdraw")
+def consent_withdraw(body: ConsentBody, authorization: str | None = Header(default=None)):
+    actor = actor_from_token(authorization)
+    if actor is None:
+        return JSONResponse(status_code=401, content={"result": "deny", "clinical_body": False})
+    return _koval(lambda connection: withdraw_consent(connection, actor, body.purpose))
+
+
+@app.post("/exchange/research")
+def exchange_research(body: PermitBody, authorization: str | None = Header(default=None)):
+    actor = actor_from_token(authorization)
+    if actor is None:
+        return JSONResponse(status_code=401, content={"result": "deny", "clinical_body": False})
+    return _koval(lambda connection: research_snapshot(connection, actor, body.permit_id))
+
+
+@app.get("/audit")
+def audit(authorization: str | None = Header(default=None)):
+    actor = actor_from_token(authorization)
+    if actor is None:
+        return JSONResponse(status_code=401, content={"result": "deny", "clinical_body": False})
+    return _koval(lambda connection: read_audit(connection, actor))
