@@ -59,3 +59,4 @@ pis-ehds-exchange/
 - Сценарій презентації: [docs/06-report/presentation-full.md](docs/06-report/presentation-full.md)
 - Презентація, PowerPoint: [docs/06-report/presentation-full.pptx](docs/06-report/presentation-full.pptx)
 - Каркас часу на 10–15 хвилин: [docs/06-report/presentation-10-15.md](docs/06-report/presentation-10-15.md)
+- Скрипт збірки Word і PowerPoint: [scripts/build-report-artifacts.py](scripts/build-report-artifacts.py)
