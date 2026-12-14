@@ -1,3 +1,5 @@
+Бінарний файл звіту: [team-report-full.docx](team-report-full.docx).
+
 # Звіт команди
 
 ## Титул

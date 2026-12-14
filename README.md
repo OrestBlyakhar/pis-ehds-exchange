@@ -51,3 +51,11 @@ pis-ehds-exchange/
 ## Демо
 
 Прогін сценарію етапу 5: [docs/04-prototype/demo-run.md](docs/04-prototype/demo-run.md).
+
+## Фінальні артефакти звіту
+
+- Повний звіт, Markdown: [docs/06-report/team-report-full.md](docs/06-report/team-report-full.md)
+- Повний звіт, Word: [docs/06-report/team-report-full.docx](docs/06-report/team-report-full.docx)
+- Сценарій презентації: [docs/06-report/presentation-full.md](docs/06-report/presentation-full.md)
+- Презентація, PowerPoint: [docs/06-report/presentation-full.pptx](docs/06-report/presentation-full.pptx)
+- Каркас часу на 10–15 хвилин: [docs/06-report/presentation-10-15.md](docs/06-report/presentation-10-15.md)
