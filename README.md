@@ -52,6 +52,8 @@ pis-ehds-exchange/
 
 Прогін сценарію етапу 5: [docs/04-prototype/demo-run.md](docs/04-prototype/demo-run.md).
 
+Резервне відео повного сценарію обміну (PIS-50): [docs/06-report/demo-backup.mp4](docs/06-report/demo-backup.mp4).
+
 ## Фінальні артефакти звіту
 
 - Повний звіт, Markdown: [docs/06-report/team-report-full.md](docs/06-report/team-report-full.md)
