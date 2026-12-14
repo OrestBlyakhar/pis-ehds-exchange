@@ -10,7 +10,7 @@
 
 ## Каркас тек
 
-Дерево нижче — розділ 6 документа `docs/01-requirements/stage-1-and-requirements.md`. Сам документ у `main` ще не злитий: його переносить PIS-12. Каркас повторює назване там дерево і не заповнює чужі документи.
+Дерево нижче відображає структуру з [формалізації етапу 1](docs/01-requirements/stage-1-and-requirements.md).
 
 ```text
 pis-ehds-exchange/
@@ -50,11 +50,24 @@ pis-ehds-exchange/
 
 ## Демо
 
-Прогін сценарію етапу 5: [docs/04-prototype/demo-run.md](docs/04-prototype/demo-run.md).
+На Windows потрібні Python 3.12, Node.js з npm і PostgreSQL 16. Відкрийте PowerShell у корені репозиторію в папці, доступній для запису, і виконайте:
 
-Резервне відео повного сценарію обміну (PIS-50): [docs/06-report/demo-backup.mp4](docs/06-report/demo-backup.mp4).
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-demo.ps1
+```
+
+Перший запуск встановлює залежності Python і Node.js, ініціалізує окрему PostgreSQL у `.pis-demo/` та завантажує синтетичні дані. Для першого встановлення залежностей потрібен інтернет. Після повідомлення про готовність відкрийте [інтерфейс](http://127.0.0.1:15173). [FastAPI](http://127.0.0.1:18000/docs) працює на порту 18000, PostgreSQL — на 55433. Усі три компоненти слухають тільки `127.0.0.1`. Пароль навчального акаунта показано на екрані входу.
+
+Залиште вікно PowerShell відкритим під час показу. Натисніть Ctrl+C, щоб зупинити компоненти, які запустив скрипт. Стан бази і логи зберігаються в `.pis-demo/`. Якщо PostgreSQL встановлена в іншій папці, передайте скрипту `-PostgresBin` зі шляхом до `bin`. Порти задаються параметрами `-FrontendPort`, `-BackendPort` і `-DatabasePort`. Параметр `-Install` перевстановлює залежності із файлів проєкту.
+
+- [Порядок захисту для трьох учасників](docs/06-report/defense-script-oi31.md)
+- [Повторний прогін і звірка з методичними вказівками](docs/05-testing/defense-verification-oi31.md)
+- [Опис прогону PIS-45](docs/04-prototype/demo-run.md)
 
 ## Фінальні артефакти звіту
+
+- [Звіт ОІ-31 зі скриншотами, Word](docs/06-report/PIS_EHDS_Report_OI31.docx)
+- [Презентація ОІ-31 зі скриншотами, PowerPoint](docs/06-report/PIS_EHDS_Presentation_OI31.pptx)
 
 - Повний звіт, Markdown: [docs/06-report/team-report-full.md](docs/06-report/team-report-full.md)
 - Повний звіт, Word: [docs/06-report/team-report-full.docx](docs/06-report/team-report-full.docx)
