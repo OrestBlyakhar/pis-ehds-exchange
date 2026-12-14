@@ -1,17 +1,19 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const backend = process.env.PIS_BACKEND_URL || "http://127.0.0.1:8000";
+
 export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/auth": "http://127.0.0.1:8000",
-      "/consent": "http://127.0.0.1:8000",
-      "/exchange": "http://127.0.0.1:8000",
-      "/audit": "http://127.0.0.1:8000",
-      "/demo": "http://127.0.0.1:8000",
-      "/seed": "http://127.0.0.1:8000",
-      "/health": "http://127.0.0.1:8000",
+      "/auth": backend,
+      "/consent": backend,
+      "/exchange": backend,
+      "/audit": backend,
+      "/demo": backend,
+      "/seed": backend,
+      "/health": backend,
     },
   },
 });
