@@ -47,3 +47,7 @@ pis-ehds-exchange/
 
 - [НФВ і стек](docs/01-requirements/nfr.md) — PIS-17
 - [Контур компонентів](docs/01-requirements/component-contour.md) — PIS-19
+
+## Демо
+
+Прогін сценарію етапу 5: [docs/04-prototype/demo-run.md](docs/04-prototype/demo-run.md).
